@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Utama -->
+<div class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1 style="font-size: 4rem; margin-bottom: 1rem; font-weight: bold;">IsiDuluBang!</h1>
+    <p style="font-size: 1.3rem;">Hitung biaya & emisi kendaraan tambang secara cepat.</p>
+  </div>
+</div>
+
+<!-- About Section -->
+<section style="padding: 40px 20px; background: white; text-align: center;">
+  <h2 style="font-size: 2rem; margin-bottom: 1rem;">Tentang IsiDuluBang!</h2>
+  <p style="max-width: 800px; margin: 0 auto 2rem; line-height: 1.6; color: #666;">
+    IsiDuluBang! adalah sistem manajemen bahan bakar cerdas yang dirancang untuk membantu pemilik kendaraan tambang 
+    mengoptimalkan strategi pengisian bahan bakar mereka. Dengan menganalisis konsumsi bahan bakar kendaraan, 
+    level bahan bakar saat ini, dan kebutuhan perjalanan, kami memberikan kalkulasi akurat untuk menghitung biaya
+    yang harus dikeluarkan dan emisi yang dihasilkan.
+  </p>
+  
+  <div class="cards">
+    <div class="card">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🚗</div>
+      <h3>Manajemen Kendaraan</h3>
+      <p>Tambahkan dan kelola beberapa kendaraan dengan spesifikasi lengkap termasuk jenis bahan bakar dan kapasitas.</p>
+    </div>
+    
+    <div class="card">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🧮</div>
+      <h3>Kalkulasi</h3>
+      <p>Hitung bahan bakar yang harus diisi, biaya yang harus dibayar, dan emisi yang dihasilkan.</p>
+    </div>
+    
+    <div class="card">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📈</div>
+      <h3>Hauling Simulation</h3>
+      <p>Simulasikan hauling cycle dengan beberapa pilihan kendaraan dan alat berat.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Fuel Prices -->
+<section style="padding: 40px 20px; background: white;">
+  <h2 style="font-size: 2rem; margin-bottom: 1.5rem; text-align: center;">Harga Bahan Bakar Saat Ini</h2>
+  <div class="cards" style="max-width: 960px; margin: 0 auto;">
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; border: none;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⛽</div>
+      <h3 style="color: white;">Diesel</h3>
+      <p style="font-size: 2rem; font-weight: bold; margin: 0.5rem 0;">Rp 14.140</p>
+      <p style="font-size: 0.9rem; opacity: 0.9;">per liter</p>
+    </div>
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%); color: white; border: none;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⛽</div>
+      <h3 style="color: white;">Bensin</h3>
+      <p style="font-size: 2rem; font-weight: bold; margin: 0.5rem 0;">Rp 12.890</p>
+      <p style="font-size: 0.9rem; opacity: 0.9;">per liter</p>
+    </div>
+    
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); color: white; border: none;">
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚡</div>
+      <h3 style="color: white;">Listrik</h3>
+      <p style="font-size: 2rem; font-weight: bold; margin: 0.5rem 0;">Rp 1.700</p>
+      <p style="font-size: 0.9rem; opacity: 0.9;">per kWh</p>
+    </div>
+    
+  </div>
+</section>
+
+<!-- Emission Section -->
+<section style="padding: 40px 20px; background: #e8f5e9;">
+  <h2 style="font-size: 2rem; margin-bottom: 1.5rem; text-align: center;">🌿 Dampak Lingkungan</h2>
+  <div style="max-width: 960px; margin: 0 auto;">
+    <div class="card">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        
+        <!-- Left: Emission Data -->
+        <div>
+          <h3 style="margin-bottom: 1rem;">Konversi Emisi Saat Ini</h3>
+          <div style="background: #f1f8e9; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+            <p style="margin: 0; color: #666; font-size: 0.9rem;">Diesel</p>
+            <p style="margin: 4px 0 0 0; font-size: 1.5rem; font-weight: bold;">2.68 kg CO₂/liter</p>
+          </div>
+          <div style="background: #f1f8e9; padding: 12px; border-radius: 6px; margin-bottom: 10px;">
+            <p style="margin: 0; color: #666; font-size: 0.9rem;">Bensin</p>
+            <p style="margin: 4px 0 0 0; font-size: 1.5rem; font-weight: bold;">2.31 kg CO₂/liter</p>
+          </div>
+          <div style="background: #f1f8e9; padding: 12px; border-radius: 6px;">
+            <p style="margin: 0; color: #666; font-size: 0.9rem;">Listrik</p>
+            <p style="margin: 4px 0 0 0; font-size: 1.5rem; font-weight: bold;">0 kg CO₂/kWh</p>
+          </div>
+        </div>
+        
+        <!-- Right: Why Control Emissions -->
+        <div>
+          <h3 style="margin-bottom: 1rem;">Mengapa Harus Mengontrol Emisi?</h3>
+          <p style="color: #666; line-height: 1.6; margin-bottom: 1rem;">
+            Transportasi adalah salah satu kontributor terbesar terhadap emisi gas rumah kaca secara global. 
+            Dengan memahami dan memantau jejak karbon kendaraan kita, kita dapat membuat keputusan yang 
+            menguntungkan baik untuk dompet kita maupun lingkungan.
+          </p>
+          <p style="color: #666; line-height: 1.6; margin-bottom: 1rem;">
+            Setiap liter bahan bakar yang dibakar melepaskan CO₂ ke atmosfer, berkontribusi terhadap perubahan iklim. 
+            Dengan mengoptimalkan konsumsi bahan bakar kita, kita dapat secara signifikan mengurangi dampak lingkungan kita.
+          </p>
+          <p style="color: #666; line-height: 1.6;">
+            IsiDuluBang! membantu Anda melacak tidak hanya biaya, tetapi juga biaya lingkungan dari perjalanan Anda.
+          </p>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- About Us -->
+<section style="padding: 40px 20px; background: linear-gradient(135deg, #2196f3 0%, #9c27b0 100%); color: white; text-align: center;">
+  <!-- Team Members -->
+  <div style="margin: 2rem 0;">
+    <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Tim Kami</h3>
+    <div style="max-width: 600px; margin: 0 auto;">
+      
+      <div style="display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='images/rava.jpeg') }}" alt="Member 1" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.3);">
+        <div style="text-align: left; flex: 1;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1.2rem;">Rava Arvian Danu</h4>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">16425360</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='images/mazaya.jpeg') }}" alt="Member 1" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.3);">
+        <div style="text-align: left; flex: 1;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1.2rem;">Mazaya Syakira Firmansyah Putri</h4>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">16425175</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='images/feby.jpeg') }}" alt="Member 1" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.3);">
+        <div style="text-align: left; flex: 1;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1.2rem;">Feby Keysha Verina</h4>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">16425170</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='images/athallah.jpeg') }}" alt="Member 1" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.3);">
+        <div style="text-align: left; flex: 1;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1.2rem;">Muhammad Dhafin Athallah</h4>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">16425345</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 16px; background: rgba(255, 255, 255, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+        <img src="{{ url_for('static', filename='images/galon.jpg') }}" alt="Member 1" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(255, 255, 255, 0.3);">
+        <div style="text-align: left; flex: 1;">
+          <h4 style="margin: 0 0 4px 0; font-size: 1.2rem;">Gabriel Simbolon</h4>
+          <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">16425105</p>
+        </div>
+      </div>
+    </div>
+</section>
+
+{% endblock %}

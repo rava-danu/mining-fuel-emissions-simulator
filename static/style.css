@@ -1,0 +1,55 @@
+body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f7fb; color: #222; }
+nav { background: #0f172a; color: #fff; padding: 12px 20px; display: flex; gap: 12px; }
+nav a { color: #fff; text-decoration: none; font-weight: 600; }
+main { padding: 24px; max-width: 960px; margin: 0 auto; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; }
+.btn { display: inline-block; margin-right: 10px; padding: 10px 14px; border-radius: 6px; background: #2563eb; color: #fff; text-decoration: none; }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+.simple-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.simple-table th, .simple-table td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+.simple-table th { background: #f3f4f6; }
+/* Hero Section Styles */
+.hero-section {
+  position: relative;
+  min-height: 100vh;
+  background-image: url('/static/images/mining_vehicle.png');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  text-align: center;
+}
+
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 20px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .hero-section {
+    background-attachment: scroll;
+  }
+  
+  .hero-content h1 {
+    font-size: 2.5rem !important;
+  }
+  
+  .cards {
+    grid-template-columns: 1fr !important;
+  }
+}

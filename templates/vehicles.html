@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+  <section>
+    <h1>Vehicles</h1>
+    <p>Daftar kendaraan yang tersedia. Tambahkan kendaraan baru di bawah.</p>
+
+    <div class="card">
+      <h3>Tambah Kendaraan</h3>
+      <form method="POST" class="form-grid">
+        <label for="name">Nama</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="fuel">Jenis Bahan Bakar</label>
+        <select id="fuel" name="fuel" required>
+          <option value="">--pilih--</option>
+          <option value="diesel">Diesel</option>
+          <option value="bensin">Bensin</option>
+          <option value="listrik">Listrik</option>
+        </select>
+
+        <label for="capacity">Kapasitas (L/kWh)</label>
+        <input type="number" id="capacity" name="capacity" step="0.1" min="0" required>
+
+        <button type="submit" class="btn" style="margin-top:12px;">Simpan</button>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Daftar Kendaraan</h3>
+      <table class="simple-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>Bahan Bakar</th>
+            <th>Kapasitas</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for id, data in vehicles.items() %}
+            <tr>
+              <td>{{ id }}</td>
+              <td>{{ data.name }}</td>
+              <td>{{ data.fuel }}</td>
+              <td>{{ data.capacity }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

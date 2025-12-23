@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+{% block content %}
+  <section>
+    <h1>Hauling Simulation</h1>
+    <p>Hitung waktu siklus, produksi, biaya, dan emisi per siklus berdasarkan loader, truck, jarak, dan waktu antrean.</p>
+
+    <div class="card">
+      <h3>Input Parameter</h3>
+      <form method="POST" class="form-grid">
+        <label for="loader">Loader</label>
+        <select id="loader" name="loader" required>
+          <option value="">--pilih loader--</option>
+          {% for id, data in loaders.items() %}
+            <option value="{{ id }}">{{ data.name }} (kap {{ data.capacity }} m³, cycle {{ data.cycle_time }}s)</option>
+          {% endfor %}
+        </select>
+
+        <label for="truck">Truck</label>
+        <select id="truck" name="truck" required>
+          <option value="">--pilih truck--</option>
+          {% for id, data in trucks.items() %}
+            <option value="{{ id }}">{{ data.name }} (payload {{ data.payload }} t)</option>
+          {% endfor %}
+        </select>
+
+        <label for="distance">Jarak (km, satu arah)</label>
+        <input type="number" id="distance" name="distance" step="0.1" min="0" required>
+
+        <label for="queue">Waktu antrean (menit)</label>
+        <input type="number" id="queue" name="queue" step="0.1" min="0" value="0">
+
+        <button type="submit" class="btn" style="margin-top:12px;">Simulasikan</button>
+      </form>
+    </div>
+
+    {% if result %}
+      <!-- Ringkasan Siklus -->
+      <div class="card" style="margin-top:16px;">
+        <h2 style="margin-bottom: 12px;">📋 Ringkasan Siklus</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+
+          <!-- Loader Card -->
+          <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <span style="font-size: 32px;">⚙️</span>
+              <h3 style="margin: 0; font-size: 20px;">Loader</h3>
+            </div>
+            <p style="font-size: 16px; font-weight: bold; margin: 8px 0; text-align: left;">{{ result.loader.name }}</p>
+            <div style="opacity: 0.9; font-size: 14px; text-align: left;">
+              <p style="margin: 4px 0;">📦 Kapasitas: {{ result.loader.capacity }} m³</p>
+              <p style="margin: 4px 0;">⏱️ Cycle: {{ result.loader.cycle_time }}s</p>
+              <p style="margin: 4px 0;">⛽ Fuel: {{ result.loader.fuel }}</p>
+            </div>
+          </div>
+          
+          <!-- Truck Card -->
+          <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <span style="font-size: 32px;">🚛</span>
+              <h3 style="margin: 0; font-size: 20px;">Truck</h3>
+            </div>
+            <p style="font-size: 16px; font-weight: bold; margin: 8px 0; text-align: left;">{{ result.truck.name }}</p>
+            <div style="opacity: 0.9; font-size: 14px; text-align: left;">
+              <p style="margin: 4px 0;">⚖️ Payload: {{ result.truck.payload }} ton</p>
+              <p style="margin: 4px 0;">📦 Volume: {{ result.truck.volume }} m³</p>
+              <p style="margin: 4px 0;">⛽ Fuel: {{ result.truck.fuel }}</p>
+            </div>
+          </div>
+          
+          <!-- Distance Card -->
+          <div class="card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; border: none;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <span style="font-size: 32px;">📍</span>
+              <h3 style="margin: 0; font-size: 20px;">Jarak Tempuh</h3>
+            </div>
+            <p style="font-size: 36px; font-weight: bold; margin: 12px 0; text-align: left;">{{ result.distance }} <span style="font-size: 20px;">km</span></p>
+            <div style="opacity: 0.9; font-size: 14px; text-align: left;">
+              <p style="margin: 4px 0;">Jarak satu arah</p>
+              <p style="margin: 4px 0;">Total: {{ result.distance * 2 }} km (PP)</p>
+            </div>
+          </div>
+          
+          <!-- Passes Card -->
+          <div class="card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; border: none;">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+              <span style="font-size: 32px;">🔄</span>
+              <h3 style="margin: 0; font-size: 20px;">Loading Passes</h3>
+            </div>
+            <p style="font-size: 36px; font-weight: bold; margin: 12px 0; text-align: left;">{{ result.passes }} <span style="font-size: 20px;">kali</span></p>
+            <div style="opacity: 0.9; font-size: 14px; text-align: left;">
+              <p style="margin: 4px 0;">Jumlah muat per siklus</p>
+              <p style="margin: 4px 0;">⏱️ {{ (result.passes * result.loader.cycle_time)|round(1) }}s total</p>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      
+      <!-- Time -->
+      <div class="card" style="margin-top:16px;">
+        <h3>⏱️ Waktu (menit)</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px;">
+          <!-- Left: Text Data -->
+          <div>
+            <p>🔵 Loading: <strong>{{ result.loading_minutes|round(2) }} menit</strong></p>
+            <p>🟢 Jalan bermuatan: <strong>{{ result.loaded_minutes|round(2) }} menit</strong></p>
+            <p>🟡 Jalan kosong: <strong>{{ result.empty_minutes|round(2) }} menit</strong></p>
+            <p>🟠 Dumping: <strong>{{ result.dump_minutes|round(2) }} menit</strong></p>
+            <p>🔴 Antrean: <strong>{{ result.queue_minutes|round(2) }} menit</strong></p>
+            <hr style="margin: 12px 0;">
+            <p style="font-size: 18px;"><strong>⏰ Total siklus: {{ result.cycle_minutes|round(2) }} menit</strong></p>
+          </div>
+          
+          <!-- Right: Pie Chart -->
+          <div>
+            <h4 style="text-align: center; margin-bottom: 8px;">Distribusi Waktu</h4>
+            <canvas id="timeDistributionChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Energy -->
+      <div class="card" style="margin-top:16px;">
+        <h3>⛽ Bahan Bakar & Energi per Siklus</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px;">
+          <div>
+            <h4>📊 Konsumsi Detail</h4>
+            <p>🚛 Truck fuel: <strong>{{ (result.total_fuel - (result.loader.fuel_consumption * result.loading_minutes / 60))|round(2) }} liter</strong></p>
+            <p>⚙️ Loader fuel: <strong>{{ (result.loader.fuel_consumption * result.loading_minutes / 60)|round(2) }} liter</strong></p>
+            <hr style="margin: 8px 0;">
+            <p>⚡ Truck energy: <strong>{{ result.truck_energy|round(2) }} kWh</strong></p>
+            <hr style="margin: 8px 0;">
+            <p style="font-size: 16px;">💧 <strong>Total diesel: {{ result.total_fuel|round(2) }} liter</strong></p>
+          </div>
+          
+          <div>
+            <h4 style="text-align: center; margin-bottom: 8px;">Perbandingan Konsumsi</h4>
+            <canvas id="fuelComparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Key Metrics Cards -->
+      <div class="card" style="margin-top:16px;">
+        <h2 style="margin-bottom: 12px;">📊 Key Performance Metrics</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
+          
+          <!-- Production Card -->
+          <div class="card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; position: relative; overflow: hidden;">
+            <!-- Background Icon -->
+            <div style="position: absolute; right: -20px; bottom: -20px; font-size: 120px; opacity: 0.15;">📈</div>
+            
+            <div style="position: relative; z-index: 1;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span style="font-size: 32px;">📈</span>
+                <h3 style="margin: 0; font-size: 18px;">Produksi</h3>
+              </div>
+              
+              <div style="margin: 16px 0;">
+                <p style="font-size: 48px; font-weight: bold; margin: 0; line-height: 1;">
+                  {{ result.production_hour|round(1) }}
+                </p>
+                <p style="font-size: 16px; opacity: 0.9; margin: 4px 0;">ton per jam</p>
+              </div>
+              
+              <hr style="border-color: rgba(255,255,255,0.3); margin: 12px 0;">
+              
+              <div style="display: flex; justify-content: space-between; font-size: 14px; opacity: 0.95;">
+                <span>Trip/jam:</span>
+                <strong>{{ result.trips_per_hour|round(2) }}</strong>
+              </div>
+              
+              <!-- Performance Badge -->
+              {% set prod = result.production_hour|round(2) %}
+              <div style="margin-top: 12px; padding: 6px 12px; background: rgba(255,255,255,0.2); border-radius: 20px; text-align: center; font-size: 13px; font-weight: bold;">
+                {% if prod < 100 %}
+                  ⚠️ Low Performance
+                {% elif prod < 200 %}
+                  🟡 Medium Performance
+                {% else %}
+                  ✅ High Performance
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          
+          <!-- Cost Card -->
+          <div class="card" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; border: none; position: relative; overflow: hidden;">
+            <!-- Background Icon -->
+            <div style="position: absolute; right: -20px; bottom: -20px; font-size: 120px; opacity: 0.15;">💰</div>
+            
+            <div style="position: relative; z-index: 1;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span style="font-size: 32px;">💰</span>
+                <h3 style="margin: 0; font-size: 18px;">Biaya per Siklus</h3>
+              </div>
+              
+              <div style="margin: 16px 0;">
+                <p style="font-size: 14px; opacity: 0.9; margin: 0;">Rp</p>
+                <p style="font-size: 36px; font-weight: bold; margin: 0; line-height: 1;">
+                  {{ result.cost }}
+                </p>
+                <p style="font-size: 14px; opacity: 0.9; margin: 4px 0;">per cycle</p>
+              </div>
+              
+              <hr style="border-color: rgba(255,255,255,0.3); margin: 12px 0;">
+              
+              <div style="font-size: 13px; opacity: 0.95;">
+                <div style="display: flex; justify-content: space-between; margin: 4px 0;">
+                  <span>Diesel:</span>
+                  <strong>{{ result.total_fuel|round(2) }} L</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 4px 0;">
+                  <span>Energy:</span>
+                  <strong>{{ result.truck_energy|round(2) }} kWh</strong>
+                </div>
+              </div>
+              
+              <!-- Cycle time info -->
+              <div style="margin-top: 12px; padding: 6px 12px; background: rgba(255,255,255,0.2); border-radius: 20px; text-align: center; font-size: 13px; font-weight: bold;">
+                Cycle: {{ result.cycle_minutes|round(1) }} menit
+              </div>
+            </div>
+          </div>
+          
+          <!-- Emission Card -->
+          <div class="card" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: white; border: none; position: relative; overflow: hidden;">
+            <!-- Background Icon -->
+            <div style="position: absolute; right: -20px; bottom: -20px; font-size: 120px; opacity: 0.15;">🌱</div>
+            
+            <div style="position: relative; z-index: 1;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                <span style="font-size: 32px;">🌱</span>
+                <h3 style="margin: 0; font-size: 18px;">Emisi CO₂</h3>
+              </div>
+              
+              <div style="margin: 16px 0;">
+                <p style="font-size: 48px; font-weight: bold; margin: 0; line-height: 1;">
+                  {{ result.emission }}
+                </p>
+                <p style="font-size: 16px; opacity: 0.9; margin: 4px 0;">kg CO₂ per siklus</p>
+              </div>
+              
+              <hr style="border-color: rgba(255,255,255,0.3); margin: 12px 0;">
+              
+              <div style="font-size: 13px; opacity: 0.95;">
+                <div style="display: flex; justify-content: space-between; margin: 4px 0;">
+                  <span>Total Fuel:</span>
+                  <strong>{{ result.total_fuel|round(2) }} L</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 4px 0;">
+                  <span>Factor:</span>
+                  <strong>2.68 kg/L</strong>
+                </div>
+              </div>
+              
+              <!-- Payload info -->
+              <div style="margin-top: 12px; padding: 6px 12px; background: rgba(255,255,255,0.2); border-radius: 20px; text-align: center; font-size: 13px; font-weight: bold;">
+                Payload: {{ result.truck.payload }} ton
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+
+      
+      <script>
+        const timeData = JSON.parse(`{{ {
+          "loading": result.loading_minutes,
+          "loaded": result.loaded_minutes,
+          "empty": result.empty_minutes,
+          "dumping": result.dump_minutes,
+          "queue": result.queue_minutes
+        } | tojson | safe }}`);
+        
+        //Time DIstribution Pie
+        const timeCtx = document.getElementById('timeDistributionChart').getContext('2d');
+        const timeChart = new Chart(timeCtx, {
+          type: 'pie',
+          data: {
+            labels: ['Loading', 'Jalan Bermuatan', 'Jalan Kosong', 'Dumping', 'Antrean'],
+            datasets: [{
+              label: 'Waktu (menit)',
+              data: [
+                timeData.loading,
+                timeData.loaded,
+                timeData.empty,
+                timeData.dumping,
+                timeData.queue
+              ],
+              backgroundColor: [
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(34, 197, 94, 0.8)',
+                'rgba(251, 191, 36, 0.8)',
+                'rgba(249, 115, 22, 0.8)',
+                'rgba(239, 68, 68, 0.8)',
+              ],
+              borderColor: [
+                'rgba(59, 130, 246, 1)',
+                'rgba(34, 197, 94, 1)',
+                'rgba(251, 191, 36, 1)',
+                'rgba(249, 115, 22, 1)',
+                'rgba(239, 68, 68, 1)',
+              ],
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: true,
+                position: 'bottom'
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const label = context.label || '';
+                    const value = context.parsed || 0;
+                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    return label + ': ' + value.toFixed(2) + ' menit (' + percentage + '%)';
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        //Bar untuk perbandingan energy vs fuel
+        const fuelDataRaw = JSON.parse(`{{ {
+            "total_fuel": result.total_fuel,
+            "loader_consumption": result.loader.fuel_consumption,
+            "loading_minutes": result.loading_minutes,
+            "truck_energy": result.truck_energy
+        } | tojson | safe }}`);
+        const truckFuel = fuelDataRaw.total_fuel - (fuelDataRaw.loader_consumption * fuelDataRaw.loading_minutes / 60);
+        const loaderFuel = fuelDataRaw.loader_consumption * fuelDataRaw.loading_minutes / 60;
+        const truckEnergy = fuelDataRaw.truck_energy;
+
+        const fuelLabels = [];
+        const fuelData = [];
+        const fuelColors = [];
+
+        if (truckFuel > 0) {
+          fuelLabels.push('🚛 Truck Fuel (diesel)');
+          fuelData.push(parseFloat(truckFuel.toFixed(2)));
+          fuelColors.push('rgba(239, 68, 68, 0.8)');
+        }
+
+        if (truckEnergy > 0) {
+          fuelLabels.push('🚛 Truck Energy (listrik)');
+          fuelData.push(parseFloat(truckEnergy.toFixed(2)));
+          fuelColors.push('rgba(34, 197, 94, 0.8)');
+        }
+
+        if (loaderFuel > 0) {
+          fuelLabels.push('⚙️ Loader Fuel (diesel)');
+          fuelData.push(parseFloat(loaderFuel.toFixed(2)));
+          fuelColors.push('rgba(59, 130, 246, 0.8)');
+        }
+
+        const fuelCtx = document.getElementById('fuelComparisonChart').getContext('2d');
+        const fuelChart = new Chart(fuelCtx, {
+          type: 'bar',
+          data: {
+            labels: fuelLabels,
+            datasets: [{
+              label: 'Konsumsi',
+              data: fuelData,
+              backgroundColor: fuelColors,
+              borderColor: fuelColors.map(color => color.replace('0.8', '1')),
+              borderWidth: 2
+            }]
+          },
+          options: {
+            indexAxis: 'y', 
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: {
+                  callback: function(value) {
+                    return value + ' L or kWh';
+                  }
+                }
+              }
+            },
+            plugins: {
+              legend: {
+                display: false  // Hide legend since labels are clear
+              },
+              tooltip: {
+                callbacks: {
+                  label: function(context) {
+                    const label = context.label || '';
+                    const value = context.parsed.x || 0;
+                    if (label.includes('Energy')) {
+                      return value + ' kWh';
+                    }
+                    return value + ' liter';
+                  }
+                }
+              }
+            }
+          }
+        });
+      </script>
+    {% endif %}
+  </section>
+{% endblock %}
